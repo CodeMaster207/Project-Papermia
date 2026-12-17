@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { Icon, type IconName } from "./Icon"
+import { useStore } from "@/lib/store"
 
 const nav: { href: string; label: string; icon: IconName }[] = [
   { href: "/todo", label: "To-Do", icon: "todo" },
@@ -12,13 +13,18 @@ const nav: { href: string; label: string; icon: IconName }[] = [
   { href: "/quiz", label: "Quiz", icon: "quiz" },
   { href: "/evaluation", label: "Evaluation", icon: "evaluation" },
   { href: "/files", label: "Files", icon: "files" },
+  { href: "/ai", label: "AI Integration", icon: "sparkle" },
+  { href: "/agents", label: "AI Agents", icon: "grid" },
 ]
 
 export function Sidebar() {
   const path = usePathname()
+  const { act } = useStore()
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
-    if (localStorage.getItem("sidebar-collapsed") === "1") setCollapsed(true)
+    const saved = localStorage.getItem("sidebar-collapsed")
+    // phones have no room for the wide menu, unless the user opened it themselves
+    if (saved === "1" || (saved === null && window.innerWidth < 640)) setCollapsed(true)
   }, [])
   const toggle = () =>
     setCollapsed((c) => {
@@ -64,6 +70,7 @@ export function Sidebar() {
               href={n.href}
               title={collapsed ? n.label : undefined}
               aria-label={n.label}
+              aria-current={active ? "page" : undefined}
               className={`flex items-center rounded-xl py-2.5 font-bold transition ${collapsed ? "justify-center px-0" : "gap-3 px-3"} ${active ? "bg-tomato-300 text-stem-900 shadow-[0_3px_0_0_var(--color-stem-900)]" : "text-stem-700 hover:bg-tomato-200"}`}
             >
               <Icon name={n.icon} className="size-5 shrink-0" />
@@ -74,7 +81,28 @@ export function Sidebar() {
       </nav>
 
       <div className={`mt-auto shrink-0 rounded-xl bg-white text-sm ${collapsed ? "p-2 text-center" : "p-3"}`}>
-        {collapsed ? <span className="font-bold">Acc</span> : <p className="font-semibold">Account details</p>}
+        {collapsed ? (
+          <span className="font-bold" title="Account details">Acc</span>
+        ) : (
+          <>
+            <p className="font-semibold">Account details</p>
+            <p className="text-xs text-stem-700">Stored in this browser only.</p>
+            <div className="mt-2 flex flex-col items-start gap-1 text-xs font-bold text-stem-700">
+              <button type="button" className="hover:text-stem-900" onClick={() => act.loadSample()}>
+                Load sample data
+              </button>
+              <button
+                type="button"
+                className="hover:text-plum-500"
+                onClick={() => {
+                  if (confirm("Delete all topics, files, quizzes, tasks and paired AI models (with their keys) from this browser?")) act.clearAll()
+                }}
+              >
+                Clear all data
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </aside>
   )

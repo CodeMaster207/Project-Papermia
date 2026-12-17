@@ -1,0 +1,8 @@
+Term,Definition
+Maclaurin series,"Taylor series about 0: sum of f^(n)(0) x^n / n!"
+Maclaurin polynomial,"The series cut off after the x^n term"
+Radius of convergence,"R such that the series converges for |x| < R"
+Ratio test,"Series converges when lim |a(n+1)/a(n)| times |x| is below 1"
+Lagrange remainder,"R_n(x) = f^(n+1)(c) x^(n+1) / (n+1)! for some c between 0 and x"
+Series for e^x,"1 + x + x^2/2! + x^3/3! + ..."
+Series for 1/(1-x),"1 + x + x^2 + ... for |x| < 1"
