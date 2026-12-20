@@ -33,7 +33,7 @@ function useWidth() {
 
 // ---------- PowerPoint: one slide at a time ----------
 
-function Slide({ url, page, maxH }: { url: string; page: number; maxH?: string }) {
+function Slide({ url, page, text, maxH }: { url: string; page: number; text: string; maxH?: string }) {
   const [box, width] = useWidth()
   const host = useRef<HTMLDivElement>(null)
   const prev = useRef<{ render: (i: number) => void; destroy: () => void } | null>(null)
@@ -59,6 +59,8 @@ function Slide({ url, page, maxH }: { url: string; page: number; maxH?: string }
         p.wrapper.style.height = `${h}px`
         p.wrapper.style.overflowY = "visible"
         prev.current = { render: (i) => p.renderSingleSlide(i), destroy: () => p.destroy() }
+        // a deck the library cannot make sense of loads without error but has nothing to draw
+        if (!p.slideCount) throw new Error("no slides")
         setCount(p.slideCount)
         setState("ready")
       } catch {
@@ -73,10 +75,15 @@ function Slide({ url, page, maxH }: { url: string; page: number; maxH?: string }
   }, [url, width])
 
   useEffect(() => {
-    if (state === "ready" && page - 1 < count) {
-      prev.current?.render(page - 1)
-      box.current?.scrollTo({ top: 0 })
-    }
+    if (state !== "ready" || page - 1 >= count) return
+    prev.current?.render(page - 1)
+    box.current?.scrollTo({ top: 0 })
+    // if nothing was drawn (a deck missing the parts the library needs), show the text instead of an empty black frame
+    const id = window.setTimeout(() => {
+      const wrap = host.current?.querySelector(".pptx-preview-wrapper")
+      if (wrap && wrap.childElementCount === 0) setState("failed")
+    }, 600)
+    return () => window.clearTimeout(id)
   }, [state, page, count, box])
 
   return (
@@ -87,7 +94,12 @@ function Slide({ url, page, maxH }: { url: string; page: number; maxH?: string }
     >
       <div ref={host} className="pptx-host mx-auto" />
       {state === "loading" && <p className="absolute inset-0 grid place-items-center text-sm font-bold text-stem-700">Drawing the slide...</p>}
-      {state === "failed" && <p className={`absolute inset-0 bg-white ${note}`}>This presentation could not be drawn. The text is shown instead.</p>}
+      {state === "failed" && (
+        <div className="absolute inset-0 flex flex-col bg-white">
+          <p className="border-b-2 border-tomato-100 bg-tomato-50 px-3 py-1 text-xs font-semibold text-stem-700">This slide could not be drawn, so its text is shown instead.</p>
+          <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words px-3 py-2 font-sans text-sm font-semibold">{text.trim() ? text : "No text on this slide."}</pre>
+        </div>
+      )}
     </div>
   )
 }
@@ -188,7 +200,7 @@ function Markdown({ text }: { text: string }) {
 // ---------- the switch ----------
 
 export function RichView({ format, url, page, label, text, maxH }: { format: DocFormat; url?: string; page: number; label: string; text: string; /** PowerPoint only: the frame hugs the slide up to this height */ maxH?: string }) {
-  if (format === "pptx" && url) return <Slide key={url} url={url} page={page} maxH={maxH} />
+  if (format === "pptx" && url) return <Slide key={url} url={url} page={page} text={text} maxH={maxH} />
   if (format === "docx" && url) return <WordDoc key={url} url={url} />
   if (format === "xlsx" || format === "xls" || format === "csv") {
     return (

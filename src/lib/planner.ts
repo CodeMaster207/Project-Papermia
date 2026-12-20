@@ -1,4 +1,4 @@
-import { askJson, extractJson, str } from "./ask"
+import { askJson, extractJson, listOf, str } from "./ask"
 import { addDays, daysBetween } from "./dates"
 import { squash } from "./highlight"
 import type { AiConnection, AppState, Task } from "./types"
@@ -146,10 +146,11 @@ type Raw = Record<string, unknown>
 function findTopic(topics: PlanTopic[], name: string) {
   const q = squash(name)
   if (!q) return undefined
-  return (
-    topics.find((t) => squash(t.name) === q) ??
-    (q.length >= 6 ? topics.find((t) => squash(t.name).includes(q) || q.includes(squash(t.name))) : undefined)
-  )
+  const exact = topics.find((t) => squash(t.name) === q)
+  if (exact) return exact
+  // a shortened or extended name counts only when exactly one topic fits it
+  const near = q.length >= 6 ? topics.filter((t) => squash(t.name).includes(q) || q.includes(squash(t.name))) : []
+  return near.length === 1 ? near[0] : undefined
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -159,13 +160,15 @@ const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/
 export function checkPlan(
   reply: string, w: Window, o: PlanOptions, today: string, nowHHMM: string, taken: Set<string>,
 ): { summary: string; tasks: PlannedTask[]; dropped: string[] } {
-  const root = extractJson(reply) as { summary?: unknown; tasks?: unknown }
-  if (!Array.isArray(root?.tasks)) throw new Error("no tasks")
+  const parsed = extractJson(reply)
+  const rawTasks = listOf(parsed, "tasks")
+  if (!rawTasks) throw new Error("the reply had no list of tasks")
+  const root = (Array.isArray(parsed) ? {} : parsed) as { summary?: unknown }
   const dropped: string[] = []
   const seen = new Set<string>()
   const perDay = new Map<string, number>()
   const out: PlannedTask[] = []
-  const raws = (root.tasks as Raw[]).filter((r) => r && typeof r === "object").map((r, i) => ({ r, i }))
+  const raws = (rawTasks as Raw[]).filter((r) => r && typeof r === "object").map((r, i) => ({ r, i }))
   // earlier days first, so the per-day cap and the total cap cut the far future, not the near days
   raws.sort((a, b) => `${str(a.r.date, 10)} ${str(a.r.time, 5)}`.localeCompare(`${str(b.r.date, 10)} ${str(b.r.time, 5)}`) || a.i - b.i)
   for (const { r } of raws) {

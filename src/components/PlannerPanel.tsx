@@ -18,7 +18,9 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
   const { state, act } = useStore()
   const today = todayISO()
   const upcoming = useMemo(() => state.exams.filter((e) => e.date > today).sort((a, b) => a.date.localeCompare(b.date)), [state.exams, today])
-  const [examIds, setExamIds] = useState<string[]>(() => upcoming.map((e) => e.id))
+  // tests the student has switched off; a test added later is on by default
+  const [off, setOff] = useState<string[]>([])
+  const examIds = upcoming.filter((e) => !off.includes(e.id)).map((e) => e.id)
   const [perDay, setPerDay] = useState(1)
   const [time, setTime] = useState("19:00")
   const [replace, setReplace] = useState(true)
@@ -29,7 +31,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
   const [added, setAdded] = useState("")
 
   const conn = resolveConnection(state, "planner")
-  const opts: PlanOptions = { examIds: examIds.filter((id) => upcoming.some((e) => e.id === id)), perDay, time: time || "19:00" }
+  const opts: PlanOptions = { examIds, perDay, time: time || "19:00" }
   const busy = step !== null
   const topicName = (id: string | null) => state.topics.find((t) => t.id === id)?.name ?? ""
 
@@ -91,7 +93,7 @@ export function PlannerPanel({ onClose }: { onClose: () => void }) {
               {upcoming.map((e) => (
                 <label key={e.id} className="flex items-center gap-2 text-sm font-semibold">
                   <input type="checkbox" className="size-4 accent-tomato-300" checked={examIds.includes(e.id)}
-                    onChange={(ev) => setExamIds(ev.target.checked ? [...examIds, e.id] : examIds.filter((x) => x !== e.id))} />
+                    onChange={(ev) => setOff(ev.target.checked ? off.filter((x) => x !== e.id) : [...off, e.id])} />
                   {e.name} <span className="text-stem-500">{fmtDMY(e.date)}</span>
                 </label>
               ))}

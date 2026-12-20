@@ -6,10 +6,10 @@ Original study material on one topic, **Maclaurin series**, made for this projec
 
 | File | Goes in | What it shows |
 |---|---|---|
-| `Topic 5 - Maclaurin Series/Lecture notes/Topic 5 notes.pdf` | Lecture notes | A 4-page typed PDF with maths: definition, standard series, radius of convergence, remainder |
-| `Topic 5 - Maclaurin Series/Lecture notes/Topic 5 slides.pptx` | Lecture notes | A 6-slide PowerPoint deck on the same topic |
-| `Topic 5 - Maclaurin Series/Lecture notes/Topic 5 formula sheet.md` | Lecture notes | Markdown with LaTeX maths and a table |
-| `Topic 5 - Maclaurin Series/Lecture notes/Topic 5 flashcards.csv` | Lecture notes | A small spreadsheet-style file |
+| `Topic 5 - Maclaurin Series/Topic 5 notes.pdf` | Lecture notes | A 4-page typed PDF with maths: definition, standard series, radius of convergence, remainder |
+| `Topic 5 - Maclaurin Series/Topic 5 slides.pptx` | Lecture notes | A 6-slide PowerPoint deck on the same topic |
+| `Topic 5 - Maclaurin Series/Topic 5 formula sheet.md` | Lecture notes | Markdown with LaTeX maths and a table |
+| `Topic 5 - Maclaurin Series/Topic 5 flashcards.csv` | Lecture notes | A small spreadsheet-style file |
 | `Past papers and tutorials/Sample Paper 2025 (typed).pdf` | Tutorial / PYP | A typed past paper (4 questions with marks) |
 | `Past papers and tutorials/Sample Paper 2024 (scanned).pdf` | Tutorial / PYP | A **scanned-style** paper: pictures only, no selectable text, a little skewed and noisy. Papermia detects this and sends page images to a model that can read images |
 | `Past papers and tutorials/Tutorial 5 questions.docx` | Tutorial / PYP | A Word tutorial sheet |

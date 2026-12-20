@@ -2,7 +2,7 @@
 
 Aim: show it working end to end, then show that it handles failure. Judges score architecture (35%), originality (25%), real-world use (25%) and demo clarity (15%), so each scene below is tied to one of those.
 
-Spoken words are in quotes (about 140 words a minute, so roughly 420 words in all). Actions are in plain text.
+Spoken words are in quotes (about 140 words a minute, so roughly 420 words in all). Actions are in plain text. The narration is a casual third-person voice-over (Papermia and "the student" are the characters, never "I"), so say it in your own words and don't read it stiffly. Small stumbles are fine; it sounds more real.
 
 ## Before you record
 
@@ -17,39 +17,39 @@ Spoken words are in quotes (about 140 words a minute, so roughly 420 words in al
 
 ### 0:00 Opening (15 s)
 **Show:** the To-Do page.
-> "This is Papermia, a multi-agent AI study planner. You give it your lecture notes and past exam papers, and it works out what to study, writes practice questions, and builds a schedule. Six agents, each with one job."
+> "Meet Papermia. Picture a student with a test coming up and no clue what to study first. Papermia takes their lecture notes and old exam papers, figures out what actually matters, writes practice questions, and plans their study time. Under the hood it's six little AI agents, and each one has just one job."
 
 ### 0:15 Upload (20 s)
 **Show:** Upload page. Drag the four lecture-note files to the left panel and the three paper files to the right. Name the topic "Maclaurin Series" and press **Save topic**.
-> "I'll upload a topic: PDF, PowerPoint, Markdown and CSV notes, and three past papers. One of them is a scan with no selectable text. Everything is read in the browser and stays there."
+> "First, a new topic. The student drops in notes as a PDF, slides, Markdown and a CSV, plus three past papers. One of those papers is just a scan, so there's no text to select. And nothing leaves the browser while Papermia reads them."
 
 ### 0:35 Files (10 s)
 **Show:** Files page, step through a PDF page and the scanned paper.
-> "Every file shows as it really looks, so I can check what the AI is reading."
+> "The files show up exactly as they look, so the student can double-check what the AI is actually reading."
 
 ### 0:45 Analyst (35 s)
 **Show:** PYP/Tutorial analysis. Select the topic, press **Analyse this topic**. When the findings appear, step through one: the highlighted PDF page, then a plum highlight on the scanned paper. Press **Make the page larger**, then **Open the whole file at this page**.
-> "The Analyst reads the notes and the papers together and finds which notes the exams test most. Each finding points at the real page, with the exact words highlighted. On the scanned paper, where there's no text to search, the model draws a box. And I can open the whole file at that spot."
+> "Next, the Analyst reads the notes and the papers together and works out which bits the exams love to test. Every finding points at the real page with the exact words highlighted, so nobody has to just take the AI's word for it. For the scan there's no text to search, so the model draws a box instead. The page can be blown up, or the whole file opened right at that spot."
 
 ### 1:20 Rule writer (15 s)
 **Show:** Set custom rules, then **Write a rule with AI**. Type "I only have time for questions worth 8 marks or more". Press **Write the rule**, then **Preview with AI**.
-> "I can tell it in plain words what matters to me. The Rule writer turns that into a rule, and I can preview it before anything is saved."
+> "Got a personal way of studying? Just say it. Something like 'only questions worth 8 marks or more'. The Rule writer turns that into a proper rule, and the student can preview it before it's saved."
 
 ### 1:35 Question writer and Critic (25 s)
 **Show:** Quiz page, the AI button, ask for 3 questions. Show the result, then open the Critic's rejection reason.
-> "The Question writer drafts questions in the style of my past papers. Then a second agent, the Critic, checks each one against my own notes and rejects the ones the notes don't support. Here it rejected one, and tells me why."
+> "The Question writer makes new questions in the style of the past papers. But AI makes stuff up sometimes, so a second agent, the Critic, checks every question against the student's own notes. Here it throws one out, and says why."
 
 ### 2:00 Coach and Planner (30 s)
 **Show:** Answer a couple of questions. Evaluation: **Ask AI for a study plan**. Then To-Do: **Edit tests/finals**, add a test two weeks away, **Plan my study**, **Make the plan with AI**. Untick one session and **Add** the rest.
-> "The Coach reads my quiz results. The Planner then turns my test date, my preparation, and what the other agents found into dated study sessions. Code checks every suggestion, so a date after the test or an invented topic is dropped, and I choose what to keep."
+> "After a few questions, the Coach looks at how the student did. Then the Planner takes the test date, how ready they are, and what the other agents found, and turns it into actual study sessions on actual days. It isn't trusted blindly, though: plain code checks every suggestion, so a date after the test or a topic the AI made up just gets dropped. Then the student picks what to keep."
 
 ### 2:30 Reliability (25 s)
 **Show:** AI Integration: try pairing with the wrong key and show the readable error. Then To-Do, **Make a basic plan (no AI)**. Then the AI Agents page: the flow, a different model chosen for one agent, and the **Recent activity** list showing a failed run.
-> "When something goes wrong, it says so in plain words and changes nothing. Every agent retries once on a bad reply. If there's no model at all, the Planner still makes a plan without AI. And every agent run, including failures, shows up here with the model it used."
+> "Things break, so Papermia is built to fail nicely. Wrong key? It says so in plain words and doesn't touch anything. Every agent tries again once if the reply's garbage. And with no AI at all, the Planner still hands over a basic plan. Every run, even the failed ones, shows up here with the model it used."
 
 ### 2:55 Close (10 s)
 **Show:** the To-Do page with the planned sessions on the calendar.
-> "Papermia: your own notes and past papers in, a grounded study plan out. Thanks for watching."
+> "That's Papermia: your own notes and past papers go in, and a study plan you can actually trust comes out. Thanks for watching!"
 
 ## If you run long
 

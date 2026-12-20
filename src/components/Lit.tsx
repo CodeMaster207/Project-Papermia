@@ -47,12 +47,13 @@ export function Lit({ quote, tone, onSpot, again, children }: { quote?: string; 
       window.clearTimeout(timer)
       mo.disconnect()
       if (typeof CSS !== "undefined" && "highlights" in CSS) CSS.highlights.delete(name)
+      el.querySelectorAll(`[data-pm-spot="${name}"]`).forEach((e) => e.removeAttribute("data-pm-spot"))
     }
   }, [quote, name, again])
 
   return (
     <div ref={root} className="size-full">
-      <style>{`::highlight(${name}){background-color:${SPOT_RGBA[tone]};color:inherit}`}</style>
+      <style>{`::highlight(${name}){background-color:${SPOT_RGBA[tone]};color:inherit}[data-pm-spot="${name}"]{background-color:${SPOT_RGBA[tone]};outline:2px solid ${tone === "notes" ? "#ff6347" : "#a3206b"};border-radius:2px}`}</style>
       {children}
     </div>
   )

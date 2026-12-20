@@ -1,4 +1,4 @@
-import { askJson, extractJson, str } from "./ask"
+import { askJson, extractJson, listOf, str } from "./ask"
 import type { Part } from "./ai-types"
 import { getBlob, getUnits } from "./blobs"
 import { squash } from "./highlight"
@@ -12,6 +12,8 @@ const CLOUD_SCALE = 2.5
 const NOTES_BUDGET = 60000
 const PYP_BUDGET = 40000
 const MAX_SCANS = 32
+/** Characters of image data per request. Hosts such as Vercel refuse request bodies over about 4.5 MB, so stay well under. */
+const IMAGE_BUDGET = 3_000_000
 const MAX_FINDINGS = 6
 
 export type NewFinding = Omit<Finding, "id" | "topicId">
@@ -171,6 +173,22 @@ export async function loadMaterial(
     }
   }
 
+  // keep the whole request small enough for the server to accept: drop scans from whichever kind has more image data
+  let imageChars = [...images.values()].reduce((n, im) => n + im.data.length, 0)
+  if (imageChars > IMAGE_BUDGET) {
+    let dropped = 0
+    const chars = (k: Kind) => [...images].filter(([s]) => s.kind === k).reduce((n, [, im]) => n + im.data.length, 0)
+    while (imageChars > IMAGE_BUDGET) {
+      const k: Kind = chars("notes") > chars("pyp") ? "notes" : "pyp"
+      const last = [...images.keys()].reverse().find((s) => s.kind === k)
+      if (!last) break
+      imageChars -= images.get(last)!.data.length
+      images.delete(last)
+      dropped++
+    }
+    warnings.push(`${dropped} scanned page${dropped === 1 ? " was" : "s were"} left out to keep the request small enough to send.`)
+  }
+
   const parts: Part[] = []
   const add = (title: string, items: Item[], scanned: Scan[]) => {
     parts.push({ type: "text", text: `\n=== ${title} ===\n` })
@@ -280,10 +298,10 @@ function refFor(cat: Catalog | undefined, kind: Kind, o: Record<string, unknown>
 
 /** Accepts only the expected shape; drops anything malformed rather than guessing. */
 export function parseFindings(reply: string, catalog?: Catalog): NewFinding[] {
-  const root = extractJson(reply) as { findings?: unknown }
-  if (!root || !Array.isArray(root.findings)) throw new Error("no findings list")
+  const list = listOf(extractJson(reply), "findings")
+  if (!list) throw new Error("the reply had no list of findings")
   const out: NewFinding[] = []
-  for (const f of root.findings.slice(0, MAX_FINDINGS) as Record<string, unknown>[]) {
+  for (const f of list.slice(0, MAX_FINDINGS) as Record<string, unknown>[]) {
     const imp = f?.important as Record<string, unknown> | undefined
     const important = { label: str(imp?.label, 160), text: str(imp?.text, 400), ref: refFor(catalog, "notes", imp) }
     const appears = (Array.isArray(f?.appears) ? (f.appears as Record<string, unknown>[]) : [])

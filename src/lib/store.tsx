@@ -215,7 +215,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const tasks = s.tasks.map((t) => {
             if (t.kind !== "quiz" || t.done || t.topicId !== q.topicId || !questions.length) return t
             // tasks saved without a creation time count from the start of their due date
-            const since = t.createdAt ?? new Date(`${t.date}T00:00:00`).toISOString()
+            // a planned session counts answers from its own day on, so quizzing today does not tick next week's session
+            const since = t.source || !t.createdAt ? new Date(`${t.date}T00:00:00`).toISOString() : t.createdAt
             const all = questions.every((x) => attempts.some((y) => y.questionId === x.id && y.at >= since))
             return all ? { ...t, done: true } : t
           })

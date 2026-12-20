@@ -107,7 +107,9 @@ export async function generate(c: Target, req: GenerateRequest): Promise<Result<
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ action: "generate", provider: c.provider, apiKey: c.apiKey, model: c.model, request: { ...req, parts: mergeText(req.parts) } }),
     })
-    const j = await res.json()
+    // a host that rejects the request (for example one that is too large) answers with a page, not JSON
+    const j = await res.json().catch(() => null)
+    if (!j) return { ok: false, error: res.status === 413 ? "The request was too big for the server. Try fewer or smaller files." : `The Papermia server answered ${res.status}. Try again in a moment.` }
     if (!res.ok || !j.ok) return { ok: false, error: j.error ?? `Request failed (${res.status})` }
     return { ok: true, value: String(j.text ?? "") }
   } catch {

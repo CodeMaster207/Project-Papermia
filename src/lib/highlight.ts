@@ -49,9 +49,14 @@ export function findQuote(flat: string, quote: string): [number, number] | null 
   return null
 }
 
-/** Marks a quote inside a rendered element with the browser's highlight feature, without changing the page. */
+/**
+ * Marks a quote inside a rendered element with the browser's highlight feature, without changing the page.
+ * Browsers without that feature (older Firefox and Safari) get the whole line of text marked instead, with an
+ * attribute the caller styles. Returns the element holding the spot.
+ */
 export function highlightDom(root: HTMLElement, quote: string, name: string): HTMLElement | null {
-  if (typeof CSS === "undefined" || !("highlights" in CSS) || typeof Highlight === "undefined") return null
+  const api = typeof CSS !== "undefined" && "highlights" in CSS && typeof Highlight !== "undefined"
+  root.querySelectorAll(`[data-pm-spot="${name}"]`).forEach((e) => e.removeAttribute("data-pm-spot"))
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement?.closest("style,script,noscript") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   })
@@ -60,8 +65,13 @@ export function highlightDom(root: HTMLElement, quote: string, name: string): HT
   const { flat, owner, offset } = squashChunks(nodes.map((n) => n.data))
   const hit = findQuote(flat, quote)
   if (!hit) {
-    CSS.highlights.delete(name)
+    if (api) CSS.highlights.delete(name)
     return null
+  }
+  if (!api) {
+    const el = nodes[owner[hit[0]]].parentElement
+    el?.setAttribute("data-pm-spot", name)
+    return el
   }
   const range = new Range()
   range.setStart(nodes[owner[hit[0]]], offset[hit[0]])

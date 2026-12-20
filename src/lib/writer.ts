@@ -1,4 +1,4 @@
-import { askJson, extractJson, str } from "./ask"
+import { askJson, extractJson, listOf, str } from "./ask"
 import { loadMaterial } from "./analyst"
 import type { Part } from "./ai-types"
 import { compile } from "./expr"
@@ -28,6 +28,18 @@ Give one verdict for every question, using its number. Say "ok":true only when A
 
 const clean = (s: unknown, max: number) => str(s, max).replace(/\s+\n/g, "\n")
 
+/** The marked answer as 0 to 3, from a number, "2", a letter such as "B" or "B.", or the answer's own text. */
+function correctIndex(v: unknown, answers: string[]): number | null {
+  if (typeof v === "number") return Number.isInteger(v) && v >= 0 && v <= 3 ? v : null
+  if (typeof v !== "string") return null
+  const s = v.trim()
+  const letter = s.match(/^\(?([A-Da-d])(?:[.)]\s*.*)?$/)
+  if (letter && (s.length <= 2 || /^\(?[A-Da-d][.)]/.test(s))) return "abcd".indexOf(letter[1].toLowerCase())
+  if (/^[0-3]$/.test(s)) return Number(s)
+  const i = answers.findIndex((a) => a.toLowerCase() === s.toLowerCase())
+  return i >= 0 ? i : null
+}
+
 function validGraph(g: string): boolean {
   try {
     compile(g)(1)
@@ -38,16 +50,18 @@ function validGraph(g: string): boolean {
 }
 
 export function parseQuestions(reply: string, topicId: string, model: string): NewQuestion[] {
-  const root = extractJson(reply) as { questions?: unknown }
-  if (!root || !Array.isArray(root.questions)) throw new Error("no questions list")
+  const list = listOf(extractJson(reply), "questions")
+  if (!list) throw new Error("the reply had no list of questions")
   const out: NewQuestion[] = []
-  for (const q of root.questions as Record<string, unknown>[]) {
-    const text = clean(q?.text, 500)
-    const answers = (Array.isArray(q?.answers) ? q.answers : []).slice(0, 4).map((a) => clean(typeof a === "number" ? String(a) : a, 300))
-    const correct = q?.correct
+  for (const q of list as Record<string, unknown>[]) {
+    const text = clean(q?.text ?? q?.question, 500)
+    const raw = Array.isArray(q?.answers) ? q.answers : Array.isArray(q?.options) ? q.options : Array.isArray(q?.choices) ? q.choices : []
+    // answers may come as plain text, numbers, objects, or with a leading "A." label
+    const answers = raw.slice(0, 4).map((a) => clean(typeof a === "number" ? String(a) : typeof a === "object" && a ? (a as Record<string, unknown>).text : a, 300).replace(/^\(?[A-Da-d][.)]\s+/, ""))
     if (!text || answers.length !== 4 || answers.some((a) => !a)) continue
     if (new Set(answers.map((a) => a.toLowerCase())).size !== 4) continue
-    if (typeof correct !== "number" || !Number.isInteger(correct) || correct < 0 || correct > 3) continue
+    const correct = correctIndex(q?.correct ?? q?.correctIndex ?? q?.correct_answer ?? q?.correctAnswer ?? q?.answer, answers)
+    if (correct === null) continue
     const g = clean(q?.graph, 120)
     const graph = g && validGraph(g) ? g : ""
     out.push({
@@ -56,16 +70,19 @@ export function parseQuestions(reply: string, topicId: string, model: string): N
       source: "ai", model, from: clean(q?.source, 200) || undefined, checked: false,
     })
   }
-  if (!out.length) throw new Error("no usable questions")
+  if (!list.length) throw new Error("it contained no questions")
+  if (!out.length) throw new Error("none of its questions had four different answers and one marked correct")
   return out
 }
 
 function parseVerdicts(reply: string): Map<number, { ok: boolean; reason: string }> {
-  const root = extractJson(reply) as { verdicts?: unknown }
-  if (!root || !Array.isArray(root.verdicts)) throw new Error("no verdicts")
+  const list = listOf(extractJson(reply), "verdicts")
+  if (!list) throw new Error("the reply had no list of verdicts")
   const out = new Map<number, { ok: boolean; reason: string }>()
-  for (const v of root.verdicts as Record<string, unknown>[]) {
-    if (typeof v?.n === "number" && typeof v?.ok === "boolean") out.set(v.n, { ok: v.ok, reason: str(v.reason, 200) })
+  for (const v of list as Record<string, unknown>[]) {
+    const n = typeof v?.n === "string" ? Number(v.n) : v?.n
+    const ok = typeof v?.ok === "string" ? /^(true|yes)$/i.test(v.ok) : v?.ok
+    if (typeof n === "number" && Number.isFinite(n) && typeof ok === "boolean") out.set(n, { ok, reason: str(v.reason, 200) })
   }
   if (!out.size) throw new Error("no usable verdicts")
   return out

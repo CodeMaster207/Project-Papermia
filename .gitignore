@@ -5,3 +5,8 @@ out/
 .env.local
 *.tsbuildinfo
 next-env.d.ts
+
+# demo videos and subtitles (too large for the repo)
+*.mp4
+*.mov
+*.srt

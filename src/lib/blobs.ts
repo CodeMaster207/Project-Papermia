@@ -25,8 +25,20 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
   })
 }
 
-export const putBlob = (id: string, blob: Blob) => run("readwrite", (s) => s.put(blob, id)).then(() => undefined)
-export const getBlob = (id: string) => run<Blob | undefined>("readonly", (s) => s.get(id))
+// Files are kept as raw bytes plus their type, not as Blob objects: some browsers (Safari, and private windows)
+// refuse to store a Blob in IndexedDB, but every browser can store bytes.
+type StoredFile = { type: string; bytes: ArrayBuffer }
+export const putBlob = async (id: string, blob: Blob) => {
+  const file: StoredFile = { type: blob.type, bytes: await blob.arrayBuffer() }
+  await run("readwrite", (s) => s.put(file, id))
+}
+export const getBlob = async (id: string): Promise<Blob | undefined> => {
+  const v = await run<unknown>("readonly", (s) => s.get(id))
+  if (!v) return undefined
+  if (v instanceof Blob) return v // saved by an earlier version
+  const f = v as StoredFile
+  return f.bytes ? new Blob([f.bytes], { type: f.type }) : undefined
+}
 export const deleteBlob = async (id: string) => {
   await run("readwrite", (s) => s.delete(id))
   await run("readwrite", (s) => s.delete(`text:${id}`))

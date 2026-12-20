@@ -85,7 +85,7 @@ function FindingsView({ findings }: { findings: Omit<Finding, "id" | "topicId">[
     <>
       <Section title="Most important notes:">
         <FindingCard item={f.important} next={nextF?.important} tone="notes" why={why(!!f.important.ref, f.important.label)} />
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <Pager index={fi} total={findings.length} onIndex={(i) => { setFi(i); setAi(0) }} />
           <button type="button" className={`${btnGhost} ${btnSmall}`} onClick={() => { setFi((fi + 1) % findings.length); setAi(0) }}>
             Next important section <Icon name="right" className="size-4" />
@@ -94,7 +94,7 @@ function FindingsView({ findings }: { findings: Omit<Finding, "id" | "topicId">[
       </Section>
       <Section title="Where does it appear:">
         <FindingCard item={a} next={nextA} tone="pyp" why={why(!!a.ref, a.label)} />
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <Pager index={aIdx} total={f.appears.length} onIndex={setAi} />
           <button type="button" className={`${btnGhost} ${btnSmall}`} onClick={() => setAi((aIdx + 1) % f.appears.length)}>
             Next similar questions <Icon name="right" className="size-4" />

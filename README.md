@@ -131,6 +131,10 @@ The last screen shows how the user is doing. It lists each topic with its prepar
 
 ![Evaluation page](Interface%20Drafts/Evaluation%20page.png)
 
+## Browser support
+
+Tested in current Chromium (Edge), Firefox and WebKit (Safari's engine): upload and reading of every file type, page rendering, analysis highlights, the Planner, and phone-width layouts. The app needs a recent browser (Tailwind v4 asks for Chrome/Edge 111, Safari 16.4 or Firefox 128 and newer). Highlighting on slides, Word pages and grids uses the CSS Custom Highlight API (Chrome 105, Safari 17.2, Firefox 140); older browsers mark the whole line instead. Files are stored in IndexedDB as raw bytes, which also works in Safari and private windows.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). The PDF decoders in `public/pdfjs` keep their own licences, which sit beside them.

@@ -114,13 +114,15 @@ export function PageViewer({
 
   if (!item) return <Empty>{empty}</Empty>
   const isPdf = item.mime === "application/pdf" || item.name.toLowerCase().endsWith(".pdf")
+  // a slide is drawn at its own shape, so the frame fits it (up to the usual height) instead of leaving a gap under it
+  const hug = item.format === "pptx" && !!item.url
   const lit = !!spot && spot.materialId === item.materialId && spot.page === item.page
   return (
     <div className="space-y-2">
-      <div className={`h-96 overflow-hidden rounded-2xl border-2 ${tone[kind]}`}>
+      <div className={`${hug ? "" : "h-96"} overflow-hidden rounded-2xl border-2 ${tone[kind]}`}>
         {item.textOnly ? (
           <Lit quote={lit ? spot.quote : undefined} tone={kind} onSpot={() => {}}>
-            <RichView format={item.format} url={item.url} page={item.page} label={item.unitLabel} text={item.text ?? ""} />
+            <RichView format={item.format} url={item.url} page={item.page} label={item.unitLabel} text={item.text ?? ""} maxH={hug ? "24rem" : undefined} />
           </Lit>
         ) : isPdf && item.url ? (
           <PdfPage url={item.url} page={item.page} quote={lit ? spot.quote : undefined} box={lit ? spot.box : undefined} tone={kind} />
