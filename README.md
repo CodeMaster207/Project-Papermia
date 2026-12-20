@@ -2,6 +2,24 @@
 
 A multi-agent AI study planner that learns from past exam papers, then builds your study schedule and practice questions around them.
 
+## Live demo and Vercel
+
+Papermia is deployed on Vercel: **<https://papermia.vercel.app>**
+
+Open it, choose **Load sample data** in the sidebar, then pair a model on **AI Integration** (Gemini has a free tier). Upload the files from [Sample Files](Sample%20Files) to see the agents work end to end. Your API key stays in your browser.
+
+To deploy your own copy:
+
+1. Fork or import this repository on [Vercel](https://vercel.com/new) with **Import Git Repository** (sign in with GitHub and allow access to the repo).
+2. Keep the detected **Next.js** preset and the default build settings. No environment variables are needed.
+3. Press **Deploy**. Every later push to `main` redeploys automatically.
+
+Notes:
+
+- The only server code is one stateless route, `/api/ai`, which relays a request to the chosen model provider. It has a 60 second limit (`maxDuration = 60`), which fits Vercel's free Hobby plan, and it never stores or logs keys.
+- Vercel rejects request bodies over about 4.5 MB, so Papermia limits how many scanned pages it sends and shows a readable message if a request is still too large.
+- Uploaded files and results live in each visitor's browser (localStorage and IndexedDB), so nothing is shared between visitors.
+
 ## Getting started
 
 You need Node.js and [pnpm](https://pnpm.io/).
