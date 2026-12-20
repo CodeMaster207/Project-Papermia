@@ -32,11 +32,11 @@ Students have lecture notes, past-year papers and a test date, but no clear answ
 - Model output is never trusted blindly: the Critic checks questions against the notes; code checks page labels, graph expressions, topics, dates, times and clashes, and drops bad items with a reason.
 - Provider errors (rejected key, quota, unreachable, too slow) become readable messages and appear in the activity trace on the AI Agents page.
 - If no model is available the Planner still makes a plan without AI.
-- 190+ automated browser checks cover the agents, failure paths, file formats and phone-width layouts.
+- During development I ran 190+ automated browser checks (Playwright, with mocked model replies) covering the agents, failure paths, file formats and phone-width layouts. Those scripts are not in this repository.
 
 ## Integrations
 
-Anthropic, OpenAI and Google Gemini through a small server relay (the user's own key, never stored or logged there); Ollama directly from the browser; pdf.js, mammoth, SheetJS and JSZip-based readers for files.
+Anthropic, OpenAI and Google Gemini through a small server relay (the user's own key, never stored or logged there); Ollama directly from the browser; pdf.js, JSZip and cfb-based readers for files, docx-preview and pptx-preview for previews, and KaTeX for maths.
 
 ## What is original
 
